@@ -1,0 +1,87 @@
+-- สร้างหน้าจอ GUI
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local UICorner = Instance.new("UICorner")
+local TitleLabel = Instance.new("TextLabel")
+local ToggleButton = Instance.new("TextButton")
+local ButtonCorner = Instance.new("UICorner")
+
+-- ตั้งค่า ScreenGui
+ScreenGui.Name = "AutoSeedShopGui"
+ScreenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+-- ตั้งค่า กรอบหลัก (MainFrame)
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+MainFrame.Position = UDim2.new(0.5, -100, 0.5, -60) -- จัดให้อยู่กลางจอ
+MainFrame.Size = UDim2.new(0, 200, 0, 120)
+MainFrame.Active = true
+MainFrame.Draggable = true -- สามารถลากขยับหน้าต่างได้
+
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = MainFrame
+
+-- ตั้งค่า หัวข้อ (TitleLabel)
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Parent = MainFrame
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Position = UDim2.new(0, 0, 0, 10)
+TitleLabel.Size = UDim2.new(1, 0, 0, 30)
+TitleLabel.Font = Enum.Font.SourceSansBold
+TitleLabel.Text = "Auto Spawner"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextSize = 20.000
+
+-- ตั้งค่า ปุ่มกดเปิด/ปิด (ToggleButton)
+ToggleButton.Name = "ToggleButton"
+ToggleButton.Parent = MainFrame
+ToggleButton.BackgroundColor3 = Color3.fromRGB(192, 57, 43) -- สีแดง (ปิดอยู่)
+ToggleButton.Position = UDim2.new(0.1, 0, 0.45, 0)
+ToggleButton.Size = UDim2.new(0.8, 0, 0, 45)
+ToggleButton.Font = Enum.Font.SourceSansBold
+ToggleButton.Text = "Auto Spawn: OFF"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.TextSize = 16.000
+
+ButtonCorner.CornerRadius = UDim.new(0, 8)
+ButtonCorner.Parent = ToggleButton
+
+-- ระบบการทำงานเสกอัตโนมัติ
+local isAutoSpawning = false
+local delayTime = 0.1 -- หน่วงเวลาในการเสกแต่ละรอบ (วินาที) ปรับให้เร็ว/ช้าได้ตามต้องการ
+
+ToggleButton.MouseButton1Click:Connect(function()
+    isAutoSpawning = not isAutoSpawning -- สลับสถานะ เปิด <-> ปิด
+    
+    if isAutoSpawning then
+        -- เปลี่ยนปุ่มเป็นสีเขียวเมื่อเปิดใช้งาน
+        ToggleButton.BackgroundColor3 = Color3.fromRGB(39, 174, 96)
+        ToggleButton.Text = "Auto Spawn: ON"
+        
+        -- Loop สำหรับการเสก
+        task.spawn(function()
+            local replicatedStorage = game:GetService("ReplicatedStorage")
+            local buyRequest = replicatedStorage:WaitForChild("BuySeedRequest", 5)
+            
+            while isAutoSpawning do
+                if buyRequest then
+                    local args = {
+                        "Magic Mushroom Seed",
+                        0
+                    }
+                    buyRequest:FireServer(unpack(args))
+                else
+                    warn("ไม่พบ BuySeedRequest ใน ReplicatedStorage")
+                    break
+                end
+                task.wait(delayTime)
+            end
+        end)
+    else
+        -- เปลี่ยนปุ่มกลับเป็นสีแดงเมื่อปิดใช้งาน
+        ToggleButton.BackgroundColor3 = Color3.fromRGB(192, 57, 43)
+        ToggleButton.Text = "Auto Spawn: OFF"
+    end
+end)
